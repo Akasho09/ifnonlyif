@@ -65,11 +65,15 @@ model idMap {
   kpiId Int
   emp Employee @relation(fields: [empId] , references: [id])
   kpis KPI @relation(fields: [kpiId] , references: [id])
+
+  // status active or not
   // status AppraisalStatus @default(ASSIGNED)
 }
 
 enum AppraisalStatus {
   ASSIGNED
   SELF_ASSESSED
-  EVALUATED
+  EVALUATED 
+     // - status active or not
+
 }

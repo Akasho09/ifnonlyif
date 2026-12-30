@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "./prisma";
+import bcrypt from "bcrypt";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: {
@@ -23,10 +24,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const user = await prisma.employee.findUnique({
           where: {
             email: String(credentials.email),
-          },
+          }
         });
         if (!user) return null;
-        if (user.password !== String(credentials.password)) return null;
+
+        await bcrypt.compare(String(credentials.password), user.password ?? "");
+
+        // if (user.password !== String(credentials.password)) return null;
 
         /// add if error redirect to login page 
 

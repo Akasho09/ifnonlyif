@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/auth/prisma";
 import { NextRequest , NextResponse} from "next/server";
 export async function PUT (req : NextRequest){
-
     return NextResponse.json(
             { message: "Disabled This Function For Now." },
             { status: 401 }

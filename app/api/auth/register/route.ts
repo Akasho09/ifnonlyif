@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/auth/prisma";
+import bcrypt from "bcrypt";
 
 // enum Role {
 //   "Manager" , "NormalEmp" , "HR"
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
     // Validate input => done
     const emailRegex = /^[^\s@#]+@[^\s@#]+\.[^\s@#]+$/;
     const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,64}$/;
-    const nameReg = /^[a-zA-Z][a-zA-Z0-9_]{2,15}$/;
+    // const nameReg = /^[a-zA-Z][a-zA-Z0-9_]{2,15}$/;
 
      if(!emailRegex.test(email) || !passwordRegex.test(password)) {
       return NextResponse.json(
@@ -40,12 +41,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const salt = bcrypt.genSaltSync(10);
+    const hash = bcrypt.hashSync(password, salt);
+
     await prisma.$transaction(async(tx)=>{
     const newUser = await tx.employee.create({
       data: {
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        password: password,
+        password: hash,
         role : role
       },
       select: {
