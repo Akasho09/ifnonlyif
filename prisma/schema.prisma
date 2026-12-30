@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id  Int @id @default(autoincrement())
+  name String?
+  email String @unique
+  password String?
+  role Role  @default(NormalEmp)
+  personal String? 
+  personalRating Int? 
+
+  managerProfile Manager? @relation("ManagerProfile")
+  hrProfile HR? @relation("HRProfile")
+
+  repManager Manager? @relation("ReportingManager", fields: [repManagerId], references: [id])
+  repManagerId Int?
+
+  repHR HR? @relation("ReportingHR", fields: [repHRid], references: [id])
+  repHRid Int?
+  
+  kpids idMap[]
+}
+
+enum Role {
+  Manager
+  NormalEmp
+  HR
+}
+
+model Manager {
+  id  Int @id
+  employee Employee @relation("ManagerProfile", fields: [id], references: [id])
+  team Employee[] @relation("ReportingManager")
+}
+
+model HR {
+  id Int @id
+  employee Employee @relation("HRProfile", fields: [id], references: [id])
+  team Employee[] @relation("ReportingHR")
+  kpisCreated KPI[]
+}
+
+model KPI {
+  id Int @id @default(autoincrement())
+  name String
+  weightage Int
+  createdBy HR @relation(fields: [HRid] , references: [id])
+  HRid Int
+  assignedTo idMap[]
+}
+
+model idMap {
+  id Int @id @default(autoincrement())
+  answer String?
+  rating Int? // < weightage 
+  empId Int
+  kpiId Int
+  emp Employee @relation(fields: [empId] , references: [id])
+  kpis KPI @relation(fields: [kpiId] , references: [id])
+  // status AppraisalStatus @default(ASSIGNED)
+}
+
+enum AppraisalStatus {
+  ASSIGNED
+  SELF_ASSESSED
+  EVALUATED
+}
